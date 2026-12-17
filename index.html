@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Gamedex – Herní knihovna</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 100%;
+      --background: #07152f;
+      --surface: #10264f;
+      --surface-hover: #173468;
+      --text: #f8fbff;
+      --muted: #dbe7ff;
+      --focus: #ffdc5e;
+      --border: #5d7fba;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-width: 18rem;
+      background: var(--background);
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(43, 120, 255, 0.22), transparent 23rem),
+        radial-gradient(circle at 88% 14%, rgba(180, 73, 255, 0.17), transparent 20rem),
+        var(--background);
+      line-height: 1.55;
+    }
+
+    .skip-link {
+      position: absolute;
+      top: 0.75rem;
+      left: 0.75rem;
+      z-index: 10;
+      padding: 0.75rem 1rem;
+      color: #081326;
+      background: var(--focus);
+      border-radius: 0.5rem;
+      font-weight: 800;
+      transform: translateY(-200%);
+    }
+
+    .skip-link:focus {
+      transform: none;
+    }
+
+    .site-header,
+    main,
+    .site-footer {
+      width: min(100% - 2rem, 96rem);
+      margin-inline: auto;
+    }
+
+    .site-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.25rem;
+      align-items: center;
+      padding-block: clamp(1.25rem, 3vw, 2rem) 1.25rem;
+    }
+
+    .header-help {
+      min-width: 0;
+      padding: 1rem 1.25rem;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 1rem;
+      overflow-wrap: anywhere;
+    }
+
+    .header-help .intro {
+      max-width: none;
+      margin: 0;
+    }
+
+    .header-help .intro + .intro {
+      margin-top: 0.65rem;
+    }
+
+    @media (min-width: 58rem) {
+      .site-header {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 2rem;
+      }
+    }
+
+    .eyebrow {
+      margin: 0 0 0.4rem;
+      color: #9ed8ff;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 16ch;
+      margin: 0;
+      font-size: clamp(2.1rem, 6vw, 4.7rem);
+      line-height: 1.05;
+      text-wrap: balance;
+    }
+
+    .intro {
+      max-width: 62ch;
+      margin: 1rem 0 0;
+      color: var(--muted);
+      font-size: clamp(1.05rem, 2vw, 1.25rem);
+    }
+
+    .summary {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-top: 1.25rem;
+      padding: 0.55rem 0.85rem;
+      color: #07152f;
+      background: #b9e7ff;
+      border: 2px solid #e8f8ff;
+      border-radius: 999px;
+      font-weight: 800;
+    }
+
+    .game-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .game-card {
+      min-width: 0;
+    }
+
+    .game-link {
+      position: relative;
+      display: flex;
+      min-height: 11rem;
+      height: 100%;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.25rem;
+      padding: 1.25rem;
+      overflow: hidden;
+      color: var(--text);
+      background: linear-gradient(145deg, var(--surface), #0d2044);
+      border: 2px solid var(--border);
+      border-top: 0.45rem solid var(--accent, #70d6ff);
+      border-radius: 1rem;
+      box-shadow: 0 0.55rem 1.2rem rgba(0, 0, 0, 0.22);
+      text-decoration: none;
+    }
+
+    .game-link::after {
+      content: "";
+      position: absolute;
+      right: -2.2rem;
+      bottom: -2.8rem;
+      width: 8rem;
+      height: 8rem;
+      background: var(--accent, #70d6ff);
+      border-radius: 50%;
+      opacity: 0.09;
+      pointer-events: none;
+    }
+
+    .game-link:hover {
+      background: var(--surface-hover);
+      border-color: #a9c7ff;
+      border-top-color: var(--accent, #70d6ff);
+    }
+
+    .game-link:focus-visible,
+    button:focus-visible {
+      outline: 0.3rem solid var(--focus);
+      outline-offset: 0.2rem;
+      box-shadow: 0 0 0 0.35rem #07152f;
+    }
+
+    .game-name {
+      position: relative;
+      z-index: 1;
+      margin: 0;
+      font-size: clamp(1.25rem, 2vw, 1.55rem);
+      line-height: 1.2;
+      overflow-wrap: anywhere;
+    }
+
+    .game-meta {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 0;
+    }
+
+    .genre,
+    .status {
+      display: inline-block;
+      padding: 0.35rem 0.6rem;
+      border-radius: 0.45rem;
+      font-size: 0.94rem;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .genre {
+      color: #07152f;
+      background: #d9edff;
+    }
+
+    .status {
+      color: #281800;
+      background: #ffd978;
+      border: 2px solid #fff0b8;
+    }
+
+    .accent-0 { --accent: #70d6ff; }
+    .accent-1 { --accent: #ff8fab; }
+    .accent-2 { --accent: #d5ff73; }
+    .accent-3 { --accent: #c8a7ff; }
+    .accent-4 { --accent: #ffbe64; }
+
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      margin-block: 2rem;
+    }
+
+    .pagination[hidden] {
+      display: none;
+    }
+
+    .pagination button {
+      min-height: 3rem;
+      padding: 0.7rem 1rem;
+      color: #07152f;
+      background: #b9e7ff;
+      border: 2px solid #e8f8ff;
+      border-radius: 0.65rem;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .pagination button:hover:not(:disabled) {
+      background: #e1f5ff;
+    }
+
+    .pagination button:disabled {
+      color: #b8c4d9;
+      background: #344967;
+      border-color: #687b98;
+      cursor: not-allowed;
+    }
+
+    .page-status {
+      min-width: 9rem;
+      margin: 0;
+      text-align: center;
+      font-weight: 800;
+    }
+
+    .site-footer {
+      padding-block: 1rem 2.5rem;
+      color: var(--muted);
+    }
+
+    .site-footer p {
+      margin: 0;
+    }
+
+    .visually-hidden {
+      position: absolute !important;
+      width: 1px !important;
+      height: 1px !important;
+      padding: 0 !important;
+      margin: -1px !important;
+      overflow: hidden !important;
+      clip: rect(0, 0, 0, 0) !important;
+      white-space: nowrap !important;
+      border: 0 !important;
+    }
+
+    @media (min-width: 35rem) {
+      .game-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 58rem) {
+      .game-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 76rem) {
+      .game-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+    }
+
+    @media (forced-colors: active) {
+      .game-link,
+      .genre,
+      .status,
+      .summary,
+      .pagination button {
+        border: 2px solid CanvasText;
+      }
+
+      .game-link:focus-visible,
+      button:focus-visible {
+        outline: 0.3rem solid Highlight;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#games-heading">Přejít na seznam her</a>
+
+  <header class="site-header">
+    <div class="header-main">
+      <p class="eyebrow">Osobní herní knihovna</p>
+      <h1>Gamedex</h1>
+      <p class="intro">Vítej v Gamedexu, osobní knihovně textových a grafických HTML her. Vyber si hru a spusť ji přímo v této kartě. Zpět do knihovny se vrátíš tlačítkem Zpět v prohlížeči.</p>
+      <p class="summary" id="game-count">Načítám seznam her…</p>
+    </div>
+    <aside class="header-help" aria-label="Návod k používání Gamedexu">
+      <p class="intro"><strong>❌ Hry vyžadující lokální server:</strong> Takto označené hry vyžadují spuštění Gamedexu pomocí souboru spustit_launcher.py.</p>
+      <p class="intro">Lokální server Gamedexu používá port 8780.</p>
+      <p class="intro"><strong>Přidání nové hry:</strong> Spusť soubor pridathru.py. Následně vyber spouštěcí HTML soubor hry a postupuj podle pokynů na obrazovce.</p>
+    </aside>
+  </header>
+
+  <main id="main-content">
+    <h2 id="games-heading" class="visually-hidden" tabindex="-1">Seznam her</h2>
+    <noscript>
+      <p>Pro zobrazení seznamu her je potřeba povolit JavaScript. Samotné hry zůstávají uložené ve složce <code>data</code>.</p>
+    </noscript>
+    <ul class="game-grid" id="game-grid"></ul>
+
+    <nav class="pagination" id="pagination" aria-label="Stránkování her" hidden>
+      <button type="button" id="previous-page">Předchozí stránka</button>
+      <p class="page-status" id="page-status" aria-live="polite"></p>
+      <button type="button" id="next-page">Další stránka</button>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <p>Všechny odkazy jsou relativní, takže rozcestník funguje i po přesunutí celé složky.</p>
+  </footer>
+
+  <script>
+    "use strict";
+
+    // Jednoduchý seznam her: název, žánr a relativní cesta ke spouštěcímu souboru.
+    const games = [
+
+    ];
+
+    const pageSize = 25;
+    const pageCount = Math.ceil(games.length / pageSize);
+    const stateKey = "html-games-launcher-state-v1";
+    const grid = document.getElementById("game-grid");
+    const pagination = document.getElementById("pagination");
+    const previousButton = document.getElementById("previous-page");
+    const nextButton = document.getElementById("next-page");
+    const pageStatus = document.getElementById("page-status");
+    const gamesHeading = document.getElementById("games-heading");
+    let currentPage = readSavedState().page;
+
+    if (!Number.isInteger(currentPage) || currentPage < 1 || currentPage > pageCount) {
+      currentPage = 1;
+    }
+
+    document.getElementById("game-count").textContent = `${games.length} nalezených her`;
+
+    function readSavedState() {
+      try {
+        return JSON.parse(sessionStorage.getItem(stateKey)) || {};
+      } catch (error) {
+        return {};
+      }
+    }
+
+    function saveState() {
+      try {
+        sessionStorage.setItem(stateKey, JSON.stringify({
+          page: currentPage,
+          scrollY: window.scrollY
+        }));
+      } catch (error) {
+        // Launcher zůstává plně použitelný i bez sessionStorage.
+      }
+    }
+
+    function createGameCard(game, index) {
+      const item = document.createElement("li");
+      item.className = "game-card";
+
+      const link = document.createElement("a");
+      link.className = `game-link accent-${index % 5}`;
+      link.href = game.path;
+      link.addEventListener("click", saveState);
+
+      const title = document.createElement("h3");
+      title.className = "game-name";
+      title.textContent = game.name;
+
+      const meta = document.createElement("p");
+      meta.className = "game-meta";
+
+      const genre = document.createElement("span");
+      genre.className = "genre";
+      genre.textContent = game.genre;
+      meta.appendChild(genre);
+
+      if (game.unfinished) {
+        const status = document.createElement("span");
+        status.className = "status";
+        status.textContent = "Rozpracováno";
+        meta.appendChild(status);
+      }
+
+      link.append(title, meta);
+      item.appendChild(link);
+      return item;
+    }
+
+    function renderPage(options = {}) {
+      const start = (currentPage - 1) * pageSize;
+      const visibleGames = games.slice(start, start + pageSize);
+      const fragment = document.createDocumentFragment();
+
+      visibleGames.forEach((game, offset) => {
+        fragment.appendChild(createGameCard(game, start + offset));
+      });
+
+      grid.replaceChildren(fragment);
+      pagination.hidden = pageCount <= 1;
+      previousButton.disabled = currentPage === 1;
+      nextButton.disabled = currentPage === pageCount;
+      pageStatus.textContent = `Stránka ${currentPage} z ${pageCount}`;
+
+      if (options.moveFocus) {
+        gamesHeading.focus();
+        window.scrollTo({ top: gamesHeading.offsetTop, behavior: "auto" });
+      }
+    }
+
+    previousButton.addEventListener("click", () => {
+      if (currentPage > 1) {
+        currentPage -= 1;
+        renderPage({ moveFocus: true });
+        saveState();
+      }
+    });
+
+    nextButton.addEventListener("click", () => {
+      if (currentPage < pageCount) {
+        currentPage += 1;
+        renderPage({ moveFocus: true });
+        saveState();
+      }
+    });
+
+    renderPage();
+
+    window.addEventListener("pageshow", () => {
+      const savedState = readSavedState();
+      if (Number.isFinite(savedState.scrollY)) {
+        requestAnimationFrame(() => window.scrollTo(0, savedState.scrollY));
+      }
+    }, { once: true });
+  </script>
+</body>
+</html>
